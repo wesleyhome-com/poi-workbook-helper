@@ -164,8 +164,14 @@ public class DefaultCellGenerator implements CellGenerator, SpecStyleable<CellGe
     @Override
     public CellGenerator mergeWithNextXCells(int numberOfCellsToMerge) {
         rowGenerator.checkCanChange();
-        this.cellsToMerge = numberOfCellsToMerge;
-        rowGenerator.noteMergedCells(numberOfCellsToMerge);
+        int cellsOnTheRight = ((DefaultSheetGenerator) sheet()).lastColumn() - columnNum;
+        if (numberOfCellsToMerge > cellsOnTheRight) {
+            throw new IllegalArgumentException(String.format("Cannot merge cell %s on sheet '%s' with the next %d cells: there are %d on its right",
+                cellAddress(), sheet(), numberOfCellsToMerge, cellsOnTheRight));
+        }
+        // A calculated number can be negative. Then the next cell must not be this one again.
+        this.cellsToMerge = Math.max(numberOfCellsToMerge, 0);
+        rowGenerator.noteMergedCells(cellsToMerge);
         return this;
     }
 
