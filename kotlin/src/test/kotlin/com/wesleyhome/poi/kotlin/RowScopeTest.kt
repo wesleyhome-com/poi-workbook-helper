@@ -208,4 +208,22 @@ class RowScopeTest {
         assertThat(sheet.contents()).isEqualTo(mapOf("A1" to text, "B1" to text, "C1" to "1.5"))
         assertThatIllegalArgumentException().isThrownBy { sheetWith { row { cell(90.minutes) } } }.withMessageStartingWith("Duration is a value class")
     }
+
+    @Test
+    fun `one path or exception is one of the cells`() {
+        val path = Path.of("a", "b", "c")
+        val exception = SQLException("first").apply { nextException = SQLException("second") }
+        val sheet = sheetWith {
+            row {
+                cells(path)
+                cells(exception)
+                cells(path, path)
+                cells(listOf(path, "end"))
+            }
+        }
+
+        assertThat(sheet.contents()).isEqualTo(
+            mapOf("A1" to "$path", "B1" to "$exception", "C1" to "$path", "D1" to "$path", "E1" to "$path", "F1" to "end"),
+        )
+    }
 }
