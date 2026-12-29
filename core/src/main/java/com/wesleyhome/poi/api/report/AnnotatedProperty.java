@@ -67,8 +67,10 @@ record AnnotatedProperty(String name, ReportColumn annotation, AccessibleObject 
         if (!properties.isEmpty()) {
             return properties;
         }
+        // Also asked for a record, because a Kotlin data class with @JvmRecord is one, and its unsigned numbers are refused as well.
+        List<Field> ofDataClass = KotlinDataClass.propertiesOf(reportClass);
         return reportClass.isRecord() ? componentsOf(reportClass)
-            : KotlinDataClass.propertiesOf(reportClass).stream().map(field -> withDefaults(field.getName(), field)).toList();
+            : ofDataClass.stream().map(field -> withDefaults(field.getName(), field)).toList();
     }
 
     static boolean hasComponents(Class<?> reportClass) {

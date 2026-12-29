@@ -33,6 +33,10 @@ start with **Highlights**, one to four short bullets that each begin with a bold
   about a formula such as `SUM(A-3:A1)` that nobody wrote. It now throws an `IllegalArgumentException` itself that names the cell and how many rows there are.
 - **Kotlin: `cells(path)` writes one cell** (#42). A single `Path` was split into a cell for each of its parts, and an `SQLException` into one for each
   exception that belongs to it. Each is now one value, as for `cell(path)`.
+- **A Kotlin data class with `@JvmRecord` and an unsigned number is refused** (#39), as one without `@JvmRecord` always was. Large numbers were written as
+  negative ones: 4,000,000,000 became -294,967,296. The report now fails with an `IllegalArgumentException` that names the property, **also if all numbers
+  are small**, and for other value classes such as `Duration`. Add `@ReportColumn` to the other properties and to a function that returns the number as another
+  type, such as `@ReportColumn fun total() = count.toLong()`.
 
 ## [1.0.0] - 2026-12-24
 

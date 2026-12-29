@@ -82,6 +82,25 @@ class DataClassTest {
         assertRefused(Boxed("a", 1u), "count")
     }
 
+    @JvmRecord
+    data class UnsignedRecord(val name: String, val count: UInt)
+
+    @JvmRecord
+    data class ContactRecord(val email: Email?, val name: String)
+
+    @JvmRecord
+    data class CountedRecord(@ReportColumn val name: String, val count: UInt) {
+        @ReportColumn
+        fun total(): Long = count.toLong()
+    }
+
+    @Test
+    fun `value classes are refused in records too`() {
+        assertRefused(UnsignedRecord("a", 4_000_000_000u), "count")
+        assertRefused(ContactRecord(Email("a@example.com"), "a"), "email")
+        assertThat(textsOf(CountedRecord("a", UInt.MAX_VALUE))).containsExactly(listOf("NAME", "TOTAL"), listOf("a", "4.294967295E9"))
+    }
+
     data class Counted(@ReportColumn val name: String, val count: UInt) {
         @ReportColumn
         fun total(): Long = count.toLong()
