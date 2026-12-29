@@ -11,6 +11,9 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 public class DefaultRowGenerator implements RowGenerator {
+    private static final float MAX_HEIGHT = 409.5f;
+    /** What POI takes for a row without a height of its own. */
+    private static final float DEFAULT_HEIGHT = -1;
     private final SheetGenerator sheetGenerator;
     private final int rowNum;
     private final StreamedRows<?> streamed;
@@ -220,7 +223,12 @@ public class DefaultRowGenerator implements RowGenerator {
     @Override
     public RowGenerator height(float rowHeight) {
         checkCanChange();
-        this.rowHeight = rowHeight;
+        // Written this way, because every comparison with NaN is false.
+        if (!(rowHeight >= 0 || rowHeight == DEFAULT_HEIGHT)) {
+            throw new IllegalArgumentException(String.format("The height %s of row %d on sheet '%s' is not from 0 to %s points",
+                rowHeight, rowNum + 1, sheetGenerator, MAX_HEIGHT));
+        }
+        this.rowHeight = Math.min(rowHeight, MAX_HEIGHT);
         return this;
     }
 

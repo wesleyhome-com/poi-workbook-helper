@@ -29,6 +29,7 @@ public class DefaultCellGenerator implements CellGenerator, SpecStyleable<CellGe
     private static final LocalDateTime FIRST_MOMENT_OF_EXCEL = LocalDate.of(1900, 1, 1).atStartOfDay();
     /** Excel rounds to seconds. From here on that is a day which it does not have, and it shows only ####. */
     private static final LocalDateTime END_OF_EXCEL = LocalDateTime.of(9999, 12, 31, 23, 59, 59, 500_000_000);
+    private static final int MAX_WIDTH = 255;
     private final DefaultRowGenerator rowGenerator;
     private final int columnNum;
     /** Styling of this cell alone, on top of the named styles. Null if there is none. */
@@ -314,6 +315,11 @@ public class DefaultCellGenerator implements CellGenerator, SpecStyleable<CellGe
     @Override
     public CellGenerator cellWidth(float cellWidth) {
         rowGenerator.checkCanChange();
+        // Written this way, because every comparison with NaN is false. The file has the width in units of 1/256.
+        if (!(cellWidth >= 0 && cellWidth * 256 < MAX_WIDTH * 256 + 1)) {
+            throw new IllegalArgumentException(String.format("The width %s of cell %s on sheet '%s' is not from 0 to %d characters",
+                cellWidth, cellAddress(), sheet(), MAX_WIDTH));
+        }
         this.cellWidth = cellWidth;
         return this;
     }
