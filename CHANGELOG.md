@@ -18,6 +18,9 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 - **Annotated record components are read through their accessors** (#37). If a record overrides the accessor of a component with
   `@ReportColumn`, for example to mask a card number, the report used to show the raw value of the field. It now shows what
   the accessor returns, as it always did for records without any `@ReportColumn`.
+- **A report that fails leaves the layout of its sheet as it was** (#40). If an override of `applyStyleAndValueToCell` hid a column and then failed, the
+  column stayed hidden, although nothing of a failed report should be left. The same holds for banding, validations, the print setup, frozen rows and
+  columns, and `autosize()`.
 
 ## [1.0.0] - 2026-12-24
 
