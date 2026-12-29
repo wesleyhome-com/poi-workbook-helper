@@ -282,4 +282,30 @@ class LayoutTest {
 
         assertThat(width).isGreaterThanOrEqualTo(sheet.getColumnWidth(0) * 11 / 10);
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "EXCEL_BIN, -1, 255", "EXCEL_BIN, 256, 255",
+        "EXCEL_OPEN, -1, 16383", "EXCEL_OPEN, 16384, 16383",
+        "EXCEL_STREAM, -1, 16383", "EXCEL_STREAM, 16384, 16383"})
+    void refusesToHideOrAutosizeAColumnThatDoesNotExist(WorkbookType type, int column, int last) {
+        SheetGenerator sheet = WorkbookGenerator.createSheet(type, "Data");
+        String columns = " column " + column + " of sheet 'Data': the columns of a sheet of " + type + " are 0 to " + last;
+
+        assertThatIllegalArgumentException().isThrownBy(() -> sheet.hide(column)).withMessage("Cannot hide" + columns);
+        assertThatIllegalArgumentException().isThrownBy(() -> sheet.autosize(0, column)).withMessage("Cannot autosize" + columns);
+
+        sheet.cell(0, 0).havingValue("0".repeat(30));
+        Sheet written = saveAndReopen(sheet.hide(last).autosize(last).createWorkbook()).getSheetAt(0);
+        assertThat(written.isColumnHidden(last)).isTrue();
+        assertThat(written.getColumnWidth(0)).isEqualTo(written.getDefaultColumnWidth() * 256);
+    }
+
+    @Test
+    void refusesToHideAColumnThatDoesNotExistFromAStreamedRow() {
+        SheetGenerator sheet = WorkbookGenerator.createSheet(WorkbookType.EXCEL_STREAM, "Data")
+            .streamRows(List.of("a"), (row, text) -> row.nextCell().havingValue(text).sheet().hide(-1));
+
+        assertThatIllegalArgumentException().isThrownBy(sheet::createWorkbook).withStackTraceContaining("Cannot hide column -1");
+    }
 }
