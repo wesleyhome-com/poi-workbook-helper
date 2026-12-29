@@ -21,7 +21,7 @@ With Gradle, from Maven Central:
 
 ```kts
 dependencies {
-    implementation("com.wesleyhome.poi:poi-workbook-helper:1.0.0")
+    implementation("com.wesleyhome.poi:poi-workbook-helper:1.0.1")
 }
 ```
 
@@ -31,7 +31,7 @@ With Maven:
 <dependency>
     <groupId>com.wesleyhome.poi</groupId>
     <artifactId>poi-workbook-helper</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
 
@@ -170,7 +170,7 @@ With the module `poi-workbook-helper-kotlin`, nested blocks describe a workbook.
 Java library with it:
 
 ```kts
-implementation("com.wesleyhome.poi:poi-workbook-helper-kotlin:1.0.0")
+implementation("com.wesleyhome.poi:poi-workbook-helper-kotlin:1.0.1")
 ```
 
 Declare only this one. If you need to declare both, give them the same version, or a call can fail with a `NoSuchMethodError`.
