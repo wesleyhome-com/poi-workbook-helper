@@ -137,6 +137,10 @@ public interface ReportGenerator {
      * also for everything else in the workbook. It is also what checks formulas with a square bracket, which can refer to
      * tables that come later.
      *
+     * <p>All records are read before the first one is written. If they use the same {@code StringBuilder}, {@code AtomicInteger} or other object
+     * that changes from record to record, every row shows its last value. Let the property return what it holds then, such as
+     * {@code text.toString()}. A {@code Date} or {@code Calendar} is copied, so it can be used again.
+     *
      * @param data                the records, one for each row
      * @param reportConfiguration describes the columns, the heading and the look
      * @throws IllegalArgumentException if Excel could not open the report
