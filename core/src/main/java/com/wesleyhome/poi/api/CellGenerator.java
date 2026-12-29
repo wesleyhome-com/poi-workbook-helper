@@ -33,7 +33,11 @@ public interface CellGenerator extends WorkbookCreator, Styleable<CellGenerator>
     /** Returns whether the cell has a value or a formula. */
     boolean hasValue();
 
-    /** Puts a formula into the cell that adds up the cells right above it, as many as given. */
+    /**
+     * Puts a formula into the cell that adds up the cells right above it, as many as given.
+     *
+     * @throws IllegalArgumentException if the number is less than 1, or there are not that many rows above the cell
+     */
     CellGenerator sumOfPreviousXRows(int numberOfRows);
 
     /**

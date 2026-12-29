@@ -138,14 +138,11 @@ public class DefaultCellGenerator implements CellGenerator, SpecStyleable<CellGe
 
     @Override
     public CellGenerator sumOfPreviousXRows(int numberOfRows) {
-
-        int teamRowNum = this.rowGenerator.rowNum();
-        int columnNum = this.columnNum;
-        int startRow = teamRowNum - numberOfRows;
-        int endRow = teamRowNum - 1;
-        CellRangeAddress cellAddress = new CellRangeAddress(startRow, endRow, columnNum, columnNum);
-        String cellRange = formatCellRange(cellAddress);
-        return withFormula("SUM(%s)", cellRange);
+        if (numberOfRows < 1 || numberOfRows > rowNum()) {
+            throw new IllegalArgumentException(String.format("Cell %s on sheet '%s' cannot sum up %d rows: it has %d above it, and at least 1 is needed",
+                cellAddress(), sheet(), numberOfRows, rowNum()));
+        }
+        return withFormula("SUM(%s)", formatCellRange(new CellRangeAddress(rowNum() - numberOfRows, rowNum() - 1, columnNum, columnNum)));
     }
 
     @Override
