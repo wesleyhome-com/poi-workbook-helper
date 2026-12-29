@@ -10,6 +10,8 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-29
+
 Fixes for wrong values and for files that Excel cannot open. Apart from Kotlin data classes with `@JvmRecord` and unsigned numbers, whose reports are
 now refused, workbooks that were correct stay the same.
 
@@ -116,5 +118,6 @@ needs Java 17, and the module for Kotlin needs Kotlin 2.2 or newer. The
 - Runnable [examples](https://github.com/wesleyhome-com/poi-workbook-helper/tree/main/examples/src/main).
 - The [API documentation](https://wesleyhome-com.github.io/poi-workbook-helper/api/) of both modules.
 
-[Unreleased]: https://github.com/wesleyhome-com/poi-workbook-helper/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/wesleyhome-com/poi-workbook-helper/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/wesleyhome-com/poi-workbook-helper/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/wesleyhome-com/poi-workbook-helper/releases/tag/v1.0.0
