@@ -119,6 +119,7 @@ public interface SheetGenerator extends WorkbookCreator {
      * not known until Excel calculates them: set the width of a column whose formulas have long results.
      *
      * @param columnNums counted from 0
+     * @throws IllegalArgumentException if the sheet does not have one of the columns
      */
     SheetGenerator autosize(int... columnNums);
 
@@ -169,6 +170,10 @@ public interface SheetGenerator extends WorkbookCreator {
      */
     SheetGenerator withFrozenColumns(int columns);
 
-    /** Hides a column, counted from 0. */
+    /**
+     * Hides a column, counted from 0.
+     *
+     * @throws IllegalArgumentException if the sheet does not have this column
+     */
     SheetGenerator hide(int columnNum);
 }

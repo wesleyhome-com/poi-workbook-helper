@@ -21,6 +21,8 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 - **A report that fails leaves the layout of its sheet as it was** (#40). If an override of `applyStyleAndValueToCell` hid a column and then failed, the
   column stayed hidden, although nothing of a failed report should be left. The same holds for banding, validations, the print setup, frozen rows and
   columns, and `autosize()`.
+- **`hide` and `autosize` refuse columns that do not exist** (#30). With a number such as -1, or 300 in an `.xls` file, they used to
+  write a file that Excel cannot open. They now throw an `IllegalArgumentException` that names the columns of the sheet.
 
 ## [1.0.0] - 2026-12-24
 

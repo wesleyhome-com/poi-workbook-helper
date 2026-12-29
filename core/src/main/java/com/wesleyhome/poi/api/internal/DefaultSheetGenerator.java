@@ -397,6 +397,9 @@ public class DefaultSheetGenerator implements SheetGenerator {
     @Override
     public SheetGenerator autosize(int... columnNums) {
         for (int columnNum : columnNums) {
+            checkIsColumn("autosize", columnNum);
+        }
+        for (int columnNum : columnNums) {
             // A streamed row can only ask for a column that is measured anyway.
             if (streamedRow() != null && (autosizeAll || autosizeColumns.contains(columnNum))) {
                 this.columnsAutosizedByStreamedRows.add(columnNum);
@@ -532,8 +535,17 @@ public class DefaultSheetGenerator implements SheetGenerator {
         return getWorkbookType() == WorkbookType.EXCEL_BIN ? SpreadsheetVersion.EXCEL97 : SpreadsheetVersion.EXCEL2007;
     }
 
+    private void checkIsColumn(String action, int columnNum) {
+        int last = version().getLastColumnIndex();
+        if (columnNum < 0 || columnNum > last) {
+            throw new IllegalArgumentException(String.format("Cannot %s column %d of sheet '%s': the columns of a sheet of %s are 0 to %d",
+                action, columnNum, sheetName, getWorkbookType(), last));
+        }
+    }
+
     @Override
     public SheetGenerator hide(int columnNum) {
+        checkIsColumn("hide", columnNum);
         if (streamedRow() != null) {
             this.columnsHiddenByStreamedRows.add(columnNum);
         } else {
