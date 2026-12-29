@@ -38,8 +38,9 @@ public interface CellGenerator extends WorkbookCreator, Styleable<CellGenerator>
 
     /**
      * Puts a formula into the cell, with or without the equals sign that Excel shows in front of it. If there are
-     * arguments, the formula is a template for {@link String#format}, where a percent sign is written as {@code %%}. Without
-     * arguments, it is taken as it is.
+     * arguments, the formula is a template for {@link String#format}, where a percent sign is written as {@code %%}.
+     * Arguments are formatted with {@link java.util.Locale#ROOT} so that numbers use the digits 0 to 9 and a decimal point.
+     * Without arguments, the formula is taken as it is.
      *
      * <p>The formula can refer to any table of the workbook, such as {@code SUM(Sales[Amount])}, and in a table to its own
      * columns, such as {@code [@Price]*[@Quantity]}. Creating the workbook fails if there is no such table or column, or if it is

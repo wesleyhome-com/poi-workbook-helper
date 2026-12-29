@@ -9,6 +9,8 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -16,6 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static com.wesleyhome.poi.api.CellNameHelper.convertToCell;
@@ -40,6 +43,26 @@ class FormulaTest {
 
     private static double valueOf(Cell cell) {
         return cell.getSheet().getWorkbook().getCreationHelper().createFormulaEvaluator().evaluate(cell).getNumberValue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"de-DE", "ar-EG"})
+    @ResourceLock(Resources.LOCALE)
+    void formatsNumbersInFormulasForExcel(String languageTag) {
+        Locale original = Locale.getDefault(Locale.Category.FORMAT);
+        try {
+            Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag(languageTag));
+            for (WorkbookType type : WorkbookType.values()) {
+                SheetGenerator sheet = WorkbookGenerator.createSheet(type);
+                sheet.cell("A1").havingValue(200);
+                sheet.cell("B1").withFormula("SUM(A1*%.2f)+%d", 1.5, 3);
+                Cell cell = convertToCell(saveAndReopen(sheet.createWorkbook()).getSheetAt(0), "B1");
+
+                assertThat(valueOf(cell)).as(type.name()).isEqualTo(303);
+            }
+        } finally {
+            Locale.setDefault(Locale.Category.FORMAT, original);
+        }
     }
 
     @ParameterizedTest

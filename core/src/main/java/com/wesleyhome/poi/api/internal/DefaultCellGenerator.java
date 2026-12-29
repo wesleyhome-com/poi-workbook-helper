@@ -16,6 +16,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
@@ -154,7 +155,7 @@ public class DefaultCellGenerator implements CellGenerator, SpecStyleable<CellGe
     @Override
     public CellGenerator withFormula(String formulaTemplate, Object... args) {
         rowGenerator.checkCanChange();
-        String formula = args.length == 0 ? formulaTemplate : String.format(formulaTemplate, args);
+        String formula = args.length == 0 ? formulaTemplate : String.format(Locale.ROOT, formulaTemplate, args);
         this.cellValue = formula.startsWith("=") ? formula.substring(1) : formula;
         this.cellType = GeneratorCellType.FORMULA;
         return this;

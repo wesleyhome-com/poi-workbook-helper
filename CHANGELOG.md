@@ -10,6 +10,12 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 
 ## [Unreleased]
 
+### Fixed
+
+- **Formula arguments use the same digits and decimal point in every locale** (#29). With German settings,
+  `withFormula("SUM(A1*%.2f)", 1.5)` used to write `SUM(A1*1,50)`, which adds 50 instead of multiplying by 1.5.
+  It now writes `SUM(A1*1.50)`. Table totals also use the digits 0 to 9 for the `SUBTOTAL` function number.
+
 ## [1.0.0] - 2026-12-24
 
 The first release: Excel workbooks with fluent builders, or from records and annotated classes, on top of Apache POI. It

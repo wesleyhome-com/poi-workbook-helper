@@ -3,6 +3,8 @@ package com.wesleyhome.poi.api.internal;
 import com.wesleyhome.poi.api.TotalsRowFunction;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.STTotalsRowFunction;
 
+import java.util.Locale;
+
 /** Translates the functions of a totals row to those of the file format and of formulas. */
 final class TotalsRowFunctions {
 
@@ -33,6 +35,6 @@ final class TotalsRowFunctions {
             case SUM -> 109;
             case NONE -> throw new IllegalArgumentException("There is no formula for no function");
         };
-        return String.format("SUBTOTAL(%d,%s)", number, range);
+        return String.format(Locale.ROOT, "SUBTOTAL(%d,%s)", number, range);
     }
 }
