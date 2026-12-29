@@ -72,9 +72,11 @@ public class RowScope internal constructor(
         cells(values.asList(), styles, block)
     }
 
-    /** Adds a cell for each value, all with the same look. */
+    /** Adds a cell for each value, all with the same look. A `Path` or a `Throwable` is one value, as for [cell]. */
     public fun cells(values: Iterable<*>, styles: List<Style> = emptyList(), block: CellScope.() -> Unit = {}) {
-        values.forEach { cell(it, *styles.toTypedArray(), block = block) }
+        // The compiler takes this function for one of them, because they are iterable.
+        val each = if (values is Path || values is Throwable) listOf(values) else values
+        each.forEach { cell(it, *styles.toTypedArray(), block = block) }
     }
 
     private fun next(content: CellGenerator.() -> Unit, styles: Array<out Style>, block: CellScope.() -> Unit): CellRef {

@@ -31,6 +31,8 @@ start with **Highlights**, one to four short bullets that each begin with a bold
   negative numbers except -1, which stays the default height. Heights over 409.5 are written as 409.5, which is what Excel made of them.
 - **`sumOfPreviousXRows` says when there are too few rows above the cell** (#34). It used to fail only in `createWorkbook()`, with a message
   about a formula such as `SUM(A-3:A1)` that nobody wrote. It now throws an `IllegalArgumentException` itself that names the cell and how many rows there are.
+- **Kotlin: `cells(path)` writes one cell** (#42). A single `Path` was split into a cell for each of its parts, and an `SQLException` into one for each
+  exception that belongs to it. Each is now one value, as for `cell(path)`.
 
 ## [1.0.0] - 2026-12-24
 
