@@ -1,11 +1,16 @@
 package com.wesleyhome.poi.api.report;
 
+import com.wesleyhome.poi.api.Banding;
 import com.wesleyhome.poi.api.CellGenerator;
 import com.wesleyhome.poi.api.CellStyler;
+import com.wesleyhome.poi.api.PrintSetup;
 import com.wesleyhome.poi.api.TableConfiguration;
+import com.wesleyhome.poi.api.Validation;
+import com.wesleyhome.poi.api.WorkbookGenerator;
 import com.wesleyhome.poi.api.report.annotations.Report;
 import com.wesleyhome.poi.api.report.annotations.ReportColumn;
 import com.wesleyhome.test.jupiter.annotations.GeneratedParametersTest;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.junit.jupiter.api.Test;
@@ -127,5 +132,46 @@ class ReportFailureTest {
         XSSFSheet sheet = generate(generator.applyReport(List.of(new Row("next")), rows())).getSheet("Rows");
         assertThat(headers(sheet)).containsExactly("NAME");
         assertThat(text(sheet, "A" + (sheet.getLastRowNum() + 1))).isEqualTo("next");
+    }
+
+    private static ReportConfiguration<Row> changingTheSheet(boolean fails) {
+        return new AnnotatedReportConfiguration<>(Row.class) {
+            @Override
+            public CellGenerator applyStyleAndValueToCell(CellGenerator cell, ColumnConfiguration<Row> column, Object value) {
+                cell.hide().sheet().hide(2).autosize()
+                    .withBanding("A1:B9", Banding.rows(IndexedColors.RED))
+                    .withValidation("A1:A1", Validation.list("changed"))
+                    .withValidation("D1:D9", Validation.list("new"))
+                    .withPrintSetup(PrintSetup.landscape())
+                    .withFrozenRows(3).withFrozenColumns(3);
+                return fails ? fail("no cell") : super.applyStyleAndValueToCell(cell, column, value);
+            }
+        };
+    }
+
+    private static WorkbookGenerator withLayout() {
+        WorkbookGenerator workbook = WorkbookGenerator.createNewWorkbook();
+        workbook.sheet("Rows").hide(1).withFrozenRows(1).withFrozenColumns(2)
+            .withBanding("A1:B9", Banding.rows(IndexedColors.GREEN))
+            .withValidation("A1:A1", Validation.list("before"))
+            .withPrintSetup(PrintSetup.portrait())
+            .nextRow().nextCell().havingValue("a text that is wider than the column").nextCell().havingValue("hidden").nextCell().havingValue("0".repeat(30));
+        return workbook;
+    }
+
+    @Test
+    void leavesTheLayoutOfTheSheetAsItWasIfAReportFails() {
+        WorkbookGenerator workbook = withLayout();
+        ReportGenerator reports = ReportGenerator.into(workbook);
+
+        assertThatThrownBy(() -> reports.applyReport(List.of(new Row("a")), changingTheSheet(true))).hasMessage("no cell");
+
+        assertThat(sheetXml(workbook)).isEqualTo(sheetXml(withLayout()));
+        reports.applyReport(List.of(new Row("a")), changingTheSheet(false));
+        assertThat(sheetXml(workbook)).isNotEqualTo(sheetXml(withLayout()));
+    }
+
+    private static String sheetXml(WorkbookGenerator workbook) {
+        return ((XSSFSheet) workbook.createWorkbook().getSheet("Rows")).getCTWorksheet().xmlText();
     }
 }

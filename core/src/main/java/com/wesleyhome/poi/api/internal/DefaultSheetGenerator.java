@@ -326,11 +326,21 @@ public class DefaultSheetGenerator implements SheetGenerator {
         return row(nextRowNum());
     }
 
-    /** Returns what removes the rows from {@link #nextRowNum()} on, with their tables, that are created after this call. */
+    /**
+     * Returns what removes the rows from {@link #nextRowNum()} on, with their tables, that are created after this call, and what was set
+     * on the sheet since then.
+     */
     Runnable undoOfNewRows() {
         int firstNewRow = nextRowNum();
         RowGenerator rowBefore = workingRow;
         Set<Integer> autosizedBefore = Set.copyOf(autosizeColumns);
+        boolean autosizeAllBefore = autosizeAll;
+        Set<Integer> hiddenBefore = Set.copyOf(hiddenColumns);
+        int bandsBefore = bands.size();
+        Map<CellRangeAddress, DefaultValidation> validationsBefore = new LinkedHashMap<>(validations);
+        DefaultPrintSetup printSetupBefore = printSetup;
+        int frozenRowsBefore = frozenRows;
+        int frozenColumnsBefore = frozenColumns;
         StreamedRows<?> streamedBefore = streamedRows;
         CellGenerator streamedTableStartBefore = streamedTableStart;
         Table streamedTableBefore = streamedTable;
@@ -342,6 +352,14 @@ public class DefaultSheetGenerator implements SheetGenerator {
             tables.removeIf(table -> table.range().getFirstRow() >= firstNewRow);
             workingRow = rowBefore;
             autosizeColumns.retainAll(autosizedBefore);
+            autosizeAll = autosizeAllBefore;
+            hiddenColumns.retainAll(hiddenBefore);
+            bands.subList(bandsBefore, bands.size()).clear();
+            validations.clear();
+            validations.putAll(validationsBefore);
+            printSetup = printSetupBefore;
+            frozenRows = frozenRowsBefore;
+            frozenColumns = frozenColumnsBefore;
         };
     }
 
