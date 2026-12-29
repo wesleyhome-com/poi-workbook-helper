@@ -39,7 +39,8 @@ record AnnotatedProperty(String name, ReportColumn annotation, AccessibleObject 
      *
      * <p>One property per name, fields before methods and inherited members before the class's own. Fields are in
      * declaration order, but the JVM lists methods in no fixed order, so those are sorted by property name.
-     * A subclass member replaces the inherited one, and a field wins over its getter.
+     * A subclass member replaces the inherited one, and a field wins over its getter. The components of a record are read
+     * with their accessors, because those can be overridden.
      */
     static List<AnnotatedProperty> of(Class<?> reportClass) {
         Map<String, AnnotatedProperty> fields = new LinkedHashMap<>();
@@ -55,6 +56,11 @@ record AnnotatedProperty(String name, ReportColumn annotation, AccessibleObject 
                 .filter(method -> method.isAnnotationPresent(ReportColumn.class) && !method.isBridge())
                 .sorted(Comparator.comparing(AnnotatedProperty::nameOf).thenComparing(Method::getName))
                 .forEach(method -> addMethod(method, fields, methods));
+        }
+        if (reportClass.isRecord()) {
+            for (RecordComponent component : reportClass.getRecordComponents()) {
+                fields.computeIfPresent(component.getName(), (name, field) -> withAnnotation(name, field.annotation(), component.getAccessor()));
+            }
         }
         List<AnnotatedProperty> properties = new ArrayList<>(fields.values());
         properties.addAll(methods.values());
@@ -76,8 +82,12 @@ record AnnotatedProperty(String name, ReportColumn annotation, AccessibleObject 
     }
 
     private static AnnotatedProperty withDefaults(String name, AccessibleObject member) {
+        return withAnnotation(name, DEFAULTS, member);
+    }
+
+    private static AnnotatedProperty withAnnotation(String name, ReportColumn annotation, AccessibleObject member) {
         member.setAccessible(true);
-        return new AnnotatedProperty(name, DEFAULTS, member);
+        return new AnnotatedProperty(name, annotation, member);
     }
 
     /** Whether this is a component of a record or data class without any annotated members. */
@@ -86,8 +96,7 @@ record AnnotatedProperty(String name, ReportColumn annotation, AccessibleObject 
     }
 
     private static AnnotatedProperty of(String name, AccessibleObject member) {
-        member.setAccessible(true);
-        return new AnnotatedProperty(name, member.getAnnotation(ReportColumn.class), member);
+        return withAnnotation(name, member.getAnnotation(ReportColumn.class), member);
     }
 
     static List<Class<?>> withSuperclasses(Class<?> reportClass) {
