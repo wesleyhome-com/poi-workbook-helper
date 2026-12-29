@@ -10,6 +10,15 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 
 ## [Unreleased]
 
+Fixes for wrong values and for files that Excel cannot open. Apart from Kotlin data classes with `@JvmRecord` and unsigned numbers, whose reports are
+now refused, workbooks that were correct stay the same.
+
+### Highlights
+
+- **Right results in every language.** Formulas with numbers as arguments no longer depend on the language of the computer.
+- **Masked values stay masked.** Reports use the overridden accessors of records with `@ReportColumn`.
+- **Earlier, clearer errors.** Columns, widths and heights that Excel does not have are refused where they are set, not in the finished file.
+
 ### Fixed
 
 - **Formula arguments use the same digits and decimal point in every locale** (#29). With German settings,
