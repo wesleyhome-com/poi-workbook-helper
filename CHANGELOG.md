@@ -29,6 +29,8 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 - **Column widths and row heights that Excel does not have are refused** (#32). `cellWidth(-5)` made a column 250 or more characters wide, `height(-5)`
   gave some other height, and `Float.NaN` hid the column or row. `cellWidth` now throws an `IllegalArgumentException` for anything but 0 to 255, and `height` for `NaN` and
   negative numbers except -1, which stays the default height. Heights over 409.5 are written as 409.5, which is what Excel made of them.
+- **`sumOfPreviousXRows` says when there are too few rows above the cell** (#34). It used to fail only in `createWorkbook()`, with a message
+  about a formula such as `SUM(A-3:A1)` that nobody wrote. It now throws an `IllegalArgumentException` itself that names the cell and how many rows there are.
 
 ## [1.0.0] - 2026-12-24
 

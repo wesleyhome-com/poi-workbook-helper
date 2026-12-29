@@ -210,4 +210,22 @@ class FormulaTest {
     void canCombineRangesWithoutArraysInAnXlsFile() {
         assertWrittenAsByPoi("SUM((A1,A3),1)");
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 3, 5})
+    void refusesToSumUpRowsThatAreNotThere(int rows) {
+        CellGenerator cell = WorkbookGenerator.createSheet("Data").cell("B3");
+
+        assertThatIllegalArgumentException().isThrownBy(() -> cell.sumOfPreviousXRows(rows))
+            .withMessage("Cell B3 on sheet 'Data' cannot sum up " + rows + " rows: it has 2 above it, and at least 1 is needed");
+        assertThat(cell.hasValue()).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, SUM(B2:B2)", "2, SUM(B1:B2)"})
+    void sumsUpTheRowsAbove(int rows, String formula) {
+        CellGenerator cell = WorkbookGenerator.createSheet("Data").cell("B3").sumOfPreviousXRows(rows);
+
+        assertThat(convertToCell(saveAndReopen(cell.createWorkbook()).getSheetAt(0), "B3").getCellFormula()).isEqualTo(formula);
+    }
 }
