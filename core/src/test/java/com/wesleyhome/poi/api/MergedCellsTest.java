@@ -4,11 +4,14 @@ import com.wesleyhome.poi.api.report.AnnotatedReportConfiguration;
 import com.wesleyhome.poi.api.report.ColumnConfiguration;
 import com.wesleyhome.poi.api.report.ReportGenerator;
 import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
@@ -136,5 +139,37 @@ class MergedCellsTest {
 
         assertThatIllegalArgumentException().isThrownBy(report::createWorkbook)
             .withMessage("The table A3:B4 on sheet 'City' cannot contain the merged cells A4:B4");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"EXCEL_BIN, 253", "EXCEL_OPEN, 16381", "EXCEL_STREAM, 16381"})
+    void refusesANumberOfCellsThatTheSheetDoesNotHave(WorkbookType type, int most) {
+        CellGenerator cell = WorkbookGenerator.createSheet(type, "Data").cell("C2").havingValue("first");
+        String message = "Cannot merge cell C2 on sheet 'Data' with the next %d cells: there are " + most + " on its right";
+
+        assertThatIllegalArgumentException().isThrownBy(() -> cell.mergeWithNextXCells(most + 1)).withMessage(message, most + 1);
+    }
+
+    @ParameterizedTest
+    @EnumSource(WorkbookType.class)
+    void keepsTheValueOfACellThatIsMergedWithANegativeNumber(WorkbookType type) {
+        CellGenerator cell = WorkbookGenerator.createSheet(type, "Data").cell("C2").havingValue("first").mergeWithNextXCells(-1);
+        cell.nextCell().havingValue("second").mergeWithNextXCells(-5);
+
+        Row row = saveAndReopen(cell.createWorkbook()).getSheet("Data").getRow(1);
+
+        assertThat(row).extracting(Cell::getStringCellValue).containsExactly("first", "second");
+        assertThat(row.getSheet().getMergedRegions()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @EnumSource(WorkbookType.class)
+    void canReachTheLastColumn(WorkbookType type) {
+        int last = type == WorkbookType.EXCEL_BIN ? 255 : 16_383;
+        SheetGenerator sheet = WorkbookGenerator.createSheet(type, "Data").cell(0, last - 1).mergeWithNextXCells(1).sheet();
+        sheet.cell(1, last).mergeWithNextXCells(0);
+
+        assertThat(saveAndReopen(sheet.createWorkbook()).getSheet("Data").getMergedRegions()).singleElement()
+            .returns(last, CellRangeAddress::getLastColumn);
     }
 }

@@ -84,6 +84,9 @@ public interface CellGenerator extends WorkbookCreator, Styleable<CellGenerator>
      *
      * <p>Only this cell shows. The others can have styles, but {@code createWorkbook()} throws an {@link IllegalStateException} if one of
      * them has a value other than an empty text, or is merged itself.
+     *
+     * @param numberOfCellsToMerge 0 or less for none
+     * @throws IllegalArgumentException if there are not that many cells on the right
      */
     CellGenerator mergeWithNextXCells(int numberOfCellsToMerge);
 

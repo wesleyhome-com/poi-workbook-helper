@@ -535,8 +535,12 @@ public class DefaultSheetGenerator implements SheetGenerator {
         return getWorkbookType() == WorkbookType.EXCEL_BIN ? SpreadsheetVersion.EXCEL97 : SpreadsheetVersion.EXCEL2007;
     }
 
+    int lastColumn() {
+        return version().getLastColumnIndex();
+    }
+
     private void checkIsColumn(String action, int columnNum) {
-        int last = version().getLastColumnIndex();
+        int last = lastColumn();
         if (columnNum < 0 || columnNum > last) {
             throw new IllegalArgumentException(String.format("Cannot %s column %d of sheet '%s': the columns of a sheet of %s are 0 to %d",
                 action, columnNum, sheetName, getWorkbookType(), last));

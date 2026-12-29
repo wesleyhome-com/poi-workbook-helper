@@ -23,6 +23,9 @@ start with **Highlights**, one to four short bullets that each begin with a bold
   columns, and `autosize()`.
 - **`hide` and `autosize` refuse columns that do not exist** (#30). With a number such as -1, or 300 in an `.xls` file, they used to
   write a file that Excel cannot open. They now throw an `IllegalArgumentException` that names the columns of the sheet.
+- **`mergeWithNextXCells` with a negative number no longer loses a value** (#31). `nextCell()` went back to the same cell then, and replaced its
+  value. A negative number, for example from `columns.size() - 2`, now merges nothing, as 0 does. For more cells than there are on the right, the method
+  itself throws the `IllegalArgumentException` that used to come from `createWorkbook()`, and names the cell.
 
 ## [1.0.0] - 2026-12-24
 
