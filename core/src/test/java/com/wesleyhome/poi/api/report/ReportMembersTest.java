@@ -366,4 +366,35 @@ class ReportMembersTest {
         assertThat(headers(sheet)).containsExactly("IS OPEN");
         assertThat(text(sheet, "A4")).isEqualTo("maybe");
     }
+
+    record Card(@ReportColumn String holder, @ReportColumn(columnHeader = "Card") String number) {
+        @Override
+        public String number() {
+            return "****" + number.substring(number.length() - 4);
+        }
+    }
+
+    @Test
+    void readsAnAnnotatedRecordComponentWithItsOverriddenAccessor() {
+        XSSFSheet sheet = sheetOf(Card.class, new Card("Ada", "1234567812345678"));
+
+        assertThat(headers(sheet)).containsExactly("HOLDER", "Card");
+        assertThat(rowTexts(sheet, 4)).containsExactly("Ada", "****5678");
+    }
+
+    record AnnotatedTwice(@ReportColumn(columnHeader = "Component") String name) {
+        @Override
+        @ReportColumn(columnHeader = "Accessor")
+        public String name() {
+            return "accessor";
+        }
+    }
+
+    @Test
+    void takesTheAnnotationOfTheComponentIfItsAccessorHasOneToo() {
+        XSSFSheet sheet = sheetOf(AnnotatedTwice.class, new AnnotatedTwice("component"));
+
+        assertThat(headers(sheet)).containsExactly("Component");
+        assertThat(text(sheet, "A4")).isEqualTo("accessor");
+    }
 }

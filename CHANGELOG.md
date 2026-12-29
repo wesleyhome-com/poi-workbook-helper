@@ -15,6 +15,9 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 - **Formula arguments use the same digits and decimal point in every locale** (#29). With German settings,
   `withFormula("SUM(A1*%.2f)", 1.5)` used to write `SUM(A1*1,50)`, which adds 50 instead of multiplying by 1.5.
   It now writes `SUM(A1*1.50)`. Table totals also use the digits 0 to 9 for the `SUBTOTAL` function number.
+- **Annotated record components are read through their accessors** (#37). If a record overrides the accessor of a component with
+  `@ReportColumn`, for example to mask a card number, the report used to show the raw value of the field. It now shows what
+  the accessor returns, as it always did for records without any `@ReportColumn`.
 
 ## [1.0.0] - 2026-12-24
 
