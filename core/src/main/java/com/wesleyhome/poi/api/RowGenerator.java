@@ -28,7 +28,12 @@ public interface RowGenerator extends WorkbookCreator {
     /** Goes to the cell in this column, counted from 0, and creates it if necessary. */
     CellGenerator cell(int columnNum);
 
-    /** Sets the height in points. Excel uses 15 by default. */
+    /**
+     * Sets the height in points. Excel uses 15 by default. With 0, the row cannot be seen. The largest height is 409.5, also if this is larger.
+     *
+     * @param rowHeight in points, or -1 for the default height
+     * @throws IllegalArgumentException if the height is NaN, or negative and not -1
+     */
     RowGenerator height(float rowHeight);
 
     /** Calls the function for each value, with the current cell for the first one and the next cell for each further one. */

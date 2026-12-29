@@ -26,6 +26,9 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 - **`mergeWithNextXCells` with a negative number no longer loses a value** (#31). `nextCell()` went back to the same cell then, and replaced its
   value. A negative number, for example from `columns.size() - 2`, now merges nothing, as 0 does. For more cells than there are on the right, the method
   itself throws the `IllegalArgumentException` that used to come from `createWorkbook()`, and names the cell.
+- **Column widths and row heights that Excel does not have are refused** (#32). `cellWidth(-5)` made a column 250 or more characters wide, `height(-5)`
+  gave some other height, and `Float.NaN` hid the column or row. `cellWidth` now throws an `IllegalArgumentException` for anything but 0 to 255, and `height` for `NaN` and
+  negative numbers except -1, which stays the default height. Heights over 409.5 are written as 409.5, which is what Excel made of them.
 
 ## [1.0.0] - 2026-12-24
 

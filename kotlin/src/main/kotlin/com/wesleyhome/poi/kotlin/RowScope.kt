@@ -26,7 +26,11 @@ public class RowScope internal constructor(
     /** The number that Excel shows, for formulas such as `"B$number*C$number"`. */
     public val number: Int get() = generator.rowNum() + 1
 
-    /** Sets the height in points. Excel uses 15 by default. */
+    /**
+     * Sets the height in points. Excel uses 15 by default. The largest height is 409.5, also if this is larger.
+     *
+     * @throws IllegalArgumentException if it is NaN, or negative and not -1, which stands for the default height
+     */
     public fun height(points: Number) {
         generator.height(points.toFloat())
     }
@@ -118,7 +122,11 @@ public class CellScope internal constructor(
         generator.mergeWithNextXCells(columns - 1)
     }
 
-    /** Sets the width of the whole column in characters. */
+    /**
+     * Sets the width of the whole column in characters.
+     *
+     * @throws IllegalArgumentException if it is not from 0 to 255
+     */
     public fun width(characters: Number) {
         generator.cellWidth(characters.toFloat())
     }

@@ -76,7 +76,11 @@ public interface CellGenerator extends WorkbookCreator, Styleable<CellGenerator>
      */
     CellGenerator as(String cellStyleName);
 
-    /** Sets the width of the whole column, in characters of the default font. */
+    /**
+     * Sets the width of the whole column, in characters of the default font. With 0, the column cannot be seen.
+     *
+     * @throws IllegalArgumentException if the width is not from 0 to 255
+     */
     CellGenerator cellWidth(float width);
 
     /**

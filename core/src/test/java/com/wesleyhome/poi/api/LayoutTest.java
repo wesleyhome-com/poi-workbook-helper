@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -307,5 +308,49 @@ class LayoutTest {
             .streamRows(List.of("a"), (row, text) -> row.nextCell().havingValue(text).sheet().hide(-1));
 
         assertThatIllegalArgumentException().isThrownBy(sheet::createWorkbook).withStackTraceContaining("Cannot hide column -1");
+    }
+
+    @ParameterizedTest
+    @ValueSource(floats = {-5, -0.1f, 255.1f, 300, Float.NaN, Float.POSITIVE_INFINITY})
+    void refusesAWidthThatExcelDoesNotHave(float width) {
+        CellGenerator cell = WorkbookGenerator.createSheet("Data").cell("B3");
+
+        assertThatIllegalArgumentException().isThrownBy(() -> cell.cellWidth(width))
+            .withMessage("The width " + width + " of cell B3 on sheet 'Data' is not from 0 to 255 characters");
+    }
+
+    @ParameterizedTest
+    @ValueSource(floats = {-5, -1.1f, -0.1f, Float.NaN, Float.NEGATIVE_INFINITY})
+    void refusesAHeightThatExcelDoesNotHave(float height) {
+        RowGenerator row = WorkbookGenerator.createSheet("Data").row(2);
+
+        assertThatIllegalArgumentException().isThrownBy(() -> row.height(height))
+            .withMessage("The height " + height + " of row 3 on sheet 'Data' is not from 0 to 409.5 points");
+    }
+
+    @ParameterizedTest
+    @EnumSource(WorkbookType.class)
+    void writesTheDefaultHeightAndTheLargestForMore(WorkbookType type) {
+        SheetGenerator generator = WorkbookGenerator.createSheet(type);
+        generator.cell("A1").havingValue("default").row().height(-1);
+        generator.cell("A2").havingValue("large").row().height(500);
+        Sheet sheet = saveAndReopen(generator.createWorkbook()).getSheetAt(0);
+
+        assertThat(sheet.getRow(0).getHeightInPoints()).isEqualTo(sheet.getDefaultRowHeightInPoints());
+        assertThat(sheet.getRow(1).getHeightInPoints()).isEqualTo(409.5f);
+    }
+
+    @ParameterizedTest
+    @EnumSource(WorkbookType.class)
+    void writesTheSmallestAndLargestWidthAndHeight(WorkbookType type) {
+        SheetGenerator generator = WorkbookGenerator.createSheet(type);
+        generator.cell("A1").havingValue("large").cellWidth(255).row().height(409.5f);
+        generator.cell("B2").havingValue("none").cellWidth(0).row().height(0);
+        Sheet sheet = saveAndReopen(generator.createWorkbook()).getSheetAt(0);
+
+        assertThat(sheet.getColumnWidth(0)).isEqualTo(255 * 256);
+        assertThat(sheet.getColumnWidth(1)).isZero();
+        assertThat(sheet.getRow(0).getHeightInPoints()).isEqualTo(409.5f);
+        assertThat(sheet.getRow(1).getHeightInPoints()).isZero();
     }
 }
