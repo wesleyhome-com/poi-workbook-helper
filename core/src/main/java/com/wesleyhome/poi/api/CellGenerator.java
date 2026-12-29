@@ -27,6 +27,10 @@ public interface CellGenerator extends WorkbookCreator, Styleable<CellGenerator>
      *
      * <p>Excel has no dates before 1900 or after 9999, so these are written as text like "1850-01-01". Of the links on a sheet,
      * Excel allows 65,530, and any more are written as plain text.
+     *
+     * <p>A number or text that can change, such as an {@code AtomicInteger} or a {@code StringBuilder}, is only read when the workbook is
+     * created, so every cell with the same object shows its last value. To use the object again for another cell, pass what it holds
+     * now, such as {@code number.get()} or {@code text.toString()}. A {@code Date} or {@code Calendar} is copied, so it can be used again.
      */
     CellGenerator havingValue(Object cellValue);
 
