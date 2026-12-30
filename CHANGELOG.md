@@ -10,6 +10,13 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 
 ## [Unreleased]
 
+### Build and docs
+
+- **A plugin teaches coding agents to use the library** (#77). They used to guess at methods or fall back to plain POI. The skill in it has
+  examples that the build runs, the common mistakes, and how to move from plain POI. Install it with
+  `npx skills add wesleyhome-com/poi-workbook-helper`, or see the
+  [README](https://github.com/wesleyhome-com/poi-workbook-helper/blob/main/README.md#for-coding-agents) for Claude Code.
+
 ## [1.0.1] - 2026-12-29
 
 Fixes for wrong values and for files that Excel cannot open. Apart from Kotlin data classes with `@JvmRecord` and unsigned numbers, whose reports are

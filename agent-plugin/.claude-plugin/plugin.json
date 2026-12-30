@@ -1,0 +1,19 @@
+{
+  "name": "poi-workbook-helper",
+  "version": "1.0.1",
+  "description": "Teaches coding agents to create Excel workbooks in Java and Kotlin with poi-workbook-helper.",
+  "author": {
+    "name": "wesleyhome.com",
+    "url": "https://github.com/wesleyhome-com"
+  },
+  "homepage": "https://wesleyhome-com.github.io/poi-workbook-helper/",
+  "repository": "https://github.com/wesleyhome-com/poi-workbook-helper",
+  "license": "Apache-2.0",
+  "keywords": [
+    "excel",
+    "xlsx",
+    "apache-poi",
+    "java",
+    "kotlin"
+  ]
+}

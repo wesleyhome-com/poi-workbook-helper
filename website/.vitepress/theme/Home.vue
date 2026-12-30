@@ -103,6 +103,7 @@ const dependency = computed(() => TOOLS[tool.value])
     <div>
       <h2>Add it to your build</h2>
       <p>You need only one of the two. The Kotlin module brings the Java library with it.</p>
+      <p>The skill teaches coding agents such as Codex, Copilot and Claude Code how to use it.</p>
       <div class="actions">
         <div class="seg" role="group" aria-label="Build tool">
           <button v-for="(_, name) in TOOLS" :key="name" type="button" :aria-pressed="tool === name" @click="tool = name">
@@ -114,6 +115,7 @@ const dependency = computed(() => TOOLS[tool.value])
     <div>
       <CodeBox title="For Java" :code="dependency('poi-workbook-helper')" />
       <CodeBox title="For Kotlin" :code="dependency('poi-workbook-helper-kotlin')" />
+      <CodeBox title="For your coding agent" code="npx skills add wesleyhome-com/poi-workbook-helper" />
     </div>
   </section>
 

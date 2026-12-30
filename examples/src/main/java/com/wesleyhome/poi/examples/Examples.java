@@ -29,6 +29,9 @@ public final class Examples {
         OrdersQuickStart.write(directory.resolve("orders.xlsx"));
         StreamedRowsQuickStart.write(List.of(new StreamedRowsQuickStart.Order("Ada", 1200), new StreamedRowsQuickStart.Order("Grace", 950)),
             directory.resolve("streamed-orders.xlsx"));
+        // The sample in the skill for coding agents.
+        StockSheet.write(List.of(new StockSheet.Item("Keyboard", 3, 79.99, "In stock"), new StockSheet.Item("Monitor", 2, 249, "Ordered")),
+            directory.resolve("stock.xlsx"));
         save(fluentWorkbook(), directory.resolve("fluent.xlsx"));
         save(annotatedReport(), directory.resolve("report.xlsx"));
         save(ValueExamples.values(), directory.resolve("values.xlsx"));

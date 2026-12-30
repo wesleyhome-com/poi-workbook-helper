@@ -38,6 +38,23 @@ With Maven:
 Every change on `main` also publishes a snapshot of the next version to
 `https://central.sonatype.com/repository/maven-snapshots/`, which has to be added as a repository.
 
+## For coding agents
+
+A plugin teaches coding agents to use this library: when to use what, tested examples, common mistakes, and how to move from plain POI.
+It has a single [skill](agent-plugin/skills/poi-workbook-helper/SKILL.md). For most agents, such as Codex, Cursor and Copilot, run this in your project:
+
+```
+npx skills add wesleyhome-com/poi-workbook-helper
+```
+
+In Claude Code:
+
+```
+/plugin install poi-workbook-helper --marketplace wesleyhome-com/poi-workbook-helper
+```
+
+The folder [`agent-plugin`](agent-plugin) also follows the [Agent Plugins](https://agent-plugins.org) standard, for other agents that support it.
+
 ## Quick start: a sheet cell by cell
 
 <!-- sample: SalesQuickStart.java -->
@@ -475,7 +492,8 @@ For each release:
 1. Finish everything in the milestone that is named after the version, such as `1.0.0`. A release without that
    milestone, or with open issues in it, stops before it builds anything. Pre-releases such as `1.0.0-RC1` need none.
 2. Check `[Unreleased]` in the [changelog](CHANGELOG.md), which becomes the release notes. A pre-release leaves the entries
-   there for the final version. Change the version in this README.
+   there for the final version. Change the version in this README, and in the skill and both `plugin.json` files in `agent-plugin`. The build
+   fails if they differ.
 3. Run **Release To Maven Central** from `main` in the Actions tab. Without input it releases the version in
    `gradle.properties` without `-SNAPSHOT`, and `main` moves on to the next patch version.
 4. Update open pull requests from `main`, or their changelog entries can end up in the released section.
