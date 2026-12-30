@@ -1,0 +1,16 @@
+{
+  "name": "poi-workbook-helper",
+  "owner": {
+    "name": "wesleyhome.com"
+  },
+  "metadata": {
+    "description": "The plugin of poi-workbook-helper for coding agents"
+  },
+  "plugins": [
+    {
+      "name": "poi-workbook-helper",
+      "source": "./agent-plugin",
+      "description": "Teaches coding agents to create Excel workbooks in Java and Kotlin with poi-workbook-helper."
+    }
+  ]
+}
