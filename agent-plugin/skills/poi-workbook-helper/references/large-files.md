@@ -32,7 +32,8 @@ public class StreamedRowsQuickStart {
 - **It writes one row for each item** and cannot change anything else. In Java, it cannot throw checked exceptions.
 - **Nothing can go below these rows** on their sheet, except the totals of their table.
 - **From a repository**, use `streamRowsFrom(repository::streamAll, ...)`. The function must open a new `Stream` each time, and the library closes it.
-- **In a table**, call `startTable()` on the first header, then `streamRows`, then `endTable(...)`.
+- **In a table**, call `startTable()` on the first header, then `streamRows`, then `endTable(...)`. Totals are part of its
+  configuration, as in the sample of a sheet cell by cell in the skill.
 - **Reports** have `ReportGenerator.createStreamedReport(orders, Order.class)` for an `Iterable`, and
   `createStreamedReportFrom(repository::streamAll, Order.class)` for a `Stream`. A bad record then fails only in `writeTo`.
 
