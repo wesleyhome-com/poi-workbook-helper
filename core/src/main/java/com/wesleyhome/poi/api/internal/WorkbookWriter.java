@@ -34,10 +34,21 @@ public final class WorkbookWriter {
     private WorkbookWriter() {
     }
 
+    /** Checks the path before reading any rows. It may change while the workbook is created, so write checks again. */
+    public static void checkTarget(Path file) throws IOException {
+        if (!isDeviceOrPipe(file)) {
+            check(file, followLinks(file));
+        }
+    }
+
+    private static boolean isDeviceOrPipe(Path file) {
+        return Files.exists(file) && !Files.isRegularFile(file) && !Files.isDirectory(file);
+    }
+
     /** Writes and closes the workbook. A file that is already there is replaced only when the new one is complete. */
     public static void write(Workbook workbook, Path file) throws IOException {
         try (workbook) {
-            if (Files.exists(file) && !Files.isRegularFile(file) && !Files.isDirectory(file)) {
+            if (isDeviceOrPipe(file)) {
                 // A device or a pipe, such as /dev/stdout. It must not be replaced, and its links need not lead to a path.
                 try (OutputStream out = Files.newOutputStream(file)) {
                     save(workbook, out);
