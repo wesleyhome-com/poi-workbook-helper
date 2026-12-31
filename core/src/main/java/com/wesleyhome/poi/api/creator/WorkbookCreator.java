@@ -38,6 +38,7 @@ public interface WorkbookCreator {
      *                     such as Excel
      */
     default void writeTo(Path file) throws IOException {
+        WorkbookWriter.checkTarget(file);
         WorkbookWriter.write(createWorkbook(), file);
     }
 

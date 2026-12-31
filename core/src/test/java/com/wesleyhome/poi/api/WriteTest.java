@@ -454,15 +454,21 @@ class WriteTest {
     }
 
     @Test
-    void saysThatThereIsNoSuchDirectoryOrThatTheFileIsOne() throws IOException {
+    void checksTheDirectoryBeforeReadingStreamedRows() throws IOException {
         Path emptyDirectory = Files.createDirectory(directory.resolve("empty"));
-        CellGenerator cell = WorkbookGenerator.createSheet().nextCell();
+        List<String> written = new ArrayList<>();
+        SheetGenerator sheet = WorkbookGenerator.createSheet(WorkbookType.EXCEL_STREAM);
+        sheet.streamRows(List.of("data"), (row, value) -> {
+            written.add(value);
+            row.nextCell().havingValue(value);
+        });
 
-        assertThatIOException().isThrownBy(() -> cell.writeTo(emptyDirectory)).withMessageContaining(emptyDirectory.toString());
+        assertThatIOException().isThrownBy(() -> sheet.writeTo(emptyDirectory)).withMessageContaining(emptyDirectory.toString());
         assertThat(emptyDirectory).isDirectory();
         Path missing = directory.resolve("missing").resolve("report.xlsx");
-        assertThatExceptionOfType(NoSuchFileException.class).isThrownBy(() -> cell.writeTo(missing))
+        assertThatExceptionOfType(NoSuchFileException.class).isThrownBy(() -> sheet.writeTo(missing))
             .withMessageStartingWith(missing.toString()).withMessageContaining("directory");
+        assertThat(written).isEmpty();
     }
 
     @Test

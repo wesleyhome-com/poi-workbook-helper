@@ -10,6 +10,12 @@ start with **Highlights**, one to four short bullets that each begin with a bold
 
 ## [Unreleased]
 
+### Changed
+
+- **Invalid output paths fail before any rows are read** (#46). `writeTo(path)` used to create the entire workbook before
+  reporting a missing folder, a directory in place of a file or a read-only file. It now checks the path first and checks
+  again when the workbook is ready to save.
+
 ### Build and docs
 
 - **A plugin teaches coding agents to use the library** (#77). They used to guess at methods or fall back to plain POI. The skill in it has
