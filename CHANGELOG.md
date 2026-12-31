@@ -16,6 +16,9 @@ start with **Highlights**, one to four short bullets that each begin with a bold
   examples that the build runs, the common mistakes, and how to move from plain POI. Install it with
   `npx skills add wesleyhome-com/poi-workbook-helper`, or see the
   [README](https://github.com/wesleyhome-com/poi-workbook-helper/blob/main/README.md#for-coding-agents) for Claude Code.
+- **A guide for contributors.**
+  [CONTRIBUTING.md](https://github.com/wesleyhome-com/poi-workbook-helper/blob/main/CONTRIBUTING.md) says what a pull request needs, and what
+  applies to changes written with AI tools.
 
 ## [1.0.1] - 2026-12-29
 
